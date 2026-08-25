@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield | Digital Security Center</title>
+<meta name="description" content="Learn to spot phishing, payment fraud, and social engineering with interactive tools: a scam detector, phishing lab, message checker, and security quiz.">
+
+<!-- Open Graph / social preview -->
+<meta property="og:title" content="CyberShield | Digital Security Center">
+<meta property="og:description" content="Interactive cybersecurity awareness platform — detect scams, analyze phishing, check suspicious messages, and test your security IQ.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://utshadahal1-sudo.github.io/cyber-security/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CyberShield | Digital Security Center">
+<meta name="twitter:description" content="Interactive cybersecurity awareness platform — detect scams, analyze phishing, check suspicious messages, and test your security IQ.">
+
+<!-- Favicon (inline SVG shield, no external file needed) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23080b12'/%3E%3Cpath d='M50 12 L82 24 V48 C82 68 68 82 50 90 C32 82 18 68 18 48 V24 Z' fill='none' stroke='%232dd4e8' stroke-width='6'/%3E%3Cpath d='M38 50 L46 58 L64 40' fill='none' stroke='%2334e39a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b12;
+    --panel:#0f1420;
+    --panel-2:#141b2b;
+    --line:#232b3d;
+    --text:#e7ecf5;
+    --muted:#8b96ac;
+    --cyan:#2dd4e8;
+    --cyan-dim:#1a8fa0;
+    --danger:#ff4d6a;
+    --safe:#34e39a;
+    --warn:#ffb547;
+    --focus:#7ce8f5;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 500px at 15% -10%, rgba(45,212,232,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 10%, rgba(255,77,106,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3,.mono{font-family:'Space Grotesk','JetBrains Mono',monospace;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; letter-spacing:.14em; text-transform:uppercase; font-size:.72rem; color:var(--cyan);}
+  a{color:var(--cyan);}
+  button{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--focus); outline-offset:3px; border-radius:4px;}
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+
+  /* NAV */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(8,11,18,0.88); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; max-width:1120px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--safe); box-shadow:0 0 10px var(--safe);}
+  nav.links{display:flex; gap:22px; font-size:.92rem;}
+  nav.links a{color:var(--muted); text-decoration:none; transition:color .15s;}
+  nav.links a:hover, nav.links a:focus-visible{color:var(--text);}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--cyan); color:#04141a; font-weight:600; font-size:.88rem;
+    padding:9px 16px; border-radius:8px; border:none; cursor:pointer; text-decoration:none;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(45,212,232,.25);}
+  .btn.ghost{background:transparent; color:var(--text); border:1px solid var(--line);}
+  .btn.ghost:hover{border-color:var(--cyan); box-shadow:none;}
+
+  /* LOGO MARK */
+  .logo-mark{display:block; flex-shrink:0;}
+  .logo-mark .lm-shield{fill:none; stroke:var(--cyan); stroke-width:5.5; stroke-linejoin:round;}
+  .logo-mark .lm-check{fill:none; stroke:var(--safe); stroke-width:6; stroke-linecap:round; stroke-linejoin:round;}
+  .logo-mark .lm-node{fill:var(--cyan); opacity:.85;}
+  .brand .logo-mark{width:30px; height:30px;}
+  footer .brand .logo-mark{width:26px; height:26px;}
+
+  .menu-toggle{
+    display:none; background:none; border:1px solid var(--line); color:var(--text); border-radius:8px;
+    padding:8px 10px; cursor:pointer; font-size:1.1rem; line-height:1;
+  }
+  .mobile-menu{
+    display:none; flex-direction:column; gap:2px; padding:8px 24px 18px;
+    border-top:1px solid var(--line); background:var(--bg);
+  }
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{
+    color:var(--muted); text-decoration:none; padding:12px 4px; font-size:.95rem;
+    border-bottom:1px solid var(--line);
+  }
+  .mobile-menu a:last-child{border-bottom:none;}
+  .mobile-menu a:hover, .mobile-menu a:focus-visible{color:var(--text);}
+
+  /* HERO */
+  .hero{padding:72px 0 56px; border-bottom:1px solid var(--line); position:relative; overflow:hidden;}
+  .hero-watermark{
+    position:absolute; top:-60px; right:-80px; width:480px; height:480px; opacity:.05;
+    pointer-events:none; z-index:0;
+  }
+  .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; position:relative; z-index:1;}
+  .status-pill{
+    display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:.75rem;
+    color:var(--safe); border:1px solid rgba(52,227,154,.35); background:rgba(52,227,154,.08);
+    padding:6px 12px; border-radius:999px; margin-bottom:22px;
+  }
+  .status-pill .blip{width:7px;height:7px;border-radius:50%;background:var(--safe); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  h1.headline{font-size:clamp(2.1rem, 4.4vw, 3.2rem); line-height:1.08; margin:0 0 18px; font-weight:700;}
+  h1.headline .accent{color:var(--cyan);}
+  .hero p.lead{color:var(--muted); font-size:1.05rem; max-width:46ch; margin:0 0 28px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+
+  .monitor{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px;
+    position:relative; overflow:hidden;
+  }
+  .monitor::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px);
+  }
+  .monitor-head{display:flex; align-items:center; gap:10px; margin-bottom:18px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:.75rem;}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .stat-card{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .stat-card .icon{font-size:1.1rem;}
+  .stat-card .num{font-family:'Space Grotesk',sans-serif; font-size:1.9rem; font-weight:700; margin:6px 0 2px; color:var(--text);}
+  .stat-card .lbl{font-size:.82rem; color:var(--text); font-weight:600;}
+  .stat-card .sub{font-size:.74rem; color:var(--muted);}
+  .stat-card.warn .num{color:var(--warn);}
+
+  section{padding:64px 0;}
+  section.alt{background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .section-head{max-width:640px; margin-bottom:38px;}
+  .section-head h2{font-size:clamp(1.5rem,2.6vw,2rem); margin:8px 0 8px;}
+  .section-head p{color:var(--muted); margin:0;}
+
+  /* THREAT GRID */
+  .threat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .threat-card{
+    background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:22px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .threat-card .icon{font-size:1.5rem;}
+  .threat-card h3{margin:0; font-size:1.05rem;}
+  .threat-card p{margin:0; color:var(--muted); font-size:.9rem;}
+  .threat-card .more-btn{
+    margin-top:auto; align-self:flex-start; background:none; border:none; color:var(--cyan);
+    font-size:.85rem; font-weight:600; cursor:pointer; padding:4px 0; display:flex; align-items:center; gap:6px;
+  }
+  .threat-card .more-btn .chev{transition:transform .2s;}
+  .threat-card[data-open="true"] .more-btn .chev{transform:rotate(90deg);}
+  .threat-detail{
+    max-height:0; overflow:hidden; transition:max-height .25s ease; font-size:.86rem; color:var(--muted);
+    border-top:1px solid transparent;
+  }
+  .threat-card[data-open="true"] .threat-detail{max-height:200px; border-top:1px solid var(--line); padding-top:10px;}
+
+  /* SCAM DETECTOR */
+  .detector{
+    background:var(--panel-2); border:1px solid var(--line); border-radius:16px; padding:26px; max-width:640px;
+  }
+  .msg-bubble{
+    background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:18px; margin:16px 0;
+  }
+  .msg-meta{display:flex; justify-content:space-between; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:.72rem; margin-bottom:10px;}
+  .msg-bubble strong.alert{color:var(--warn); display:block; margin-bottom:6px;}
+  .msg-bubble .link{color:var(--cyan); font-family:'JetBrains Mono',monospace; font-size:.85rem;}
+  .choice-row{display:flex; gap:12px; margin-top:18px;}
+  .choice-btn{
+    flex:1; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
+    color:var(--text); font-weight:600; cursor:pointer; transition:.15s; font-size:.92rem;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--cyan);}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:rgba(52,227,154,.12); border-color:var(--safe); color:var(--safe);}
+  .choice-btn.wrong{background:rgba(255,77,106,.12); border-color:var(--danger); color:var(--danger);}
+  .feedback{margin-top:14px; font-size:.88rem; color:var(--muted); display:none;}
+  .feedback.show{display:block;}
+  .feedback b{color:var(--text);}
+
+  /* PHISHING LAB */
+  .lab-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start;}
+  .email-card{background:var(--panel-2); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .email-head{display:flex; gap:12px; align-items:center; padding:16px; border-bottom:1px solid var(--line);}
+  .avatar{width:36px;height:36px;border-radius:50%; background:var(--cyan-dim); color:#04141a; display:flex; align-items:center; justify-content:center; font-weight:700;}
+  .email-head .who .name{font-weight:600; font-size:.92rem;}
+  .email-head .who .addr{font-size:.78rem; color:var(--muted); font-family:'JetBrains Mono',monospace;}
+  .email-body{padding:16px;}
+  .email-body h4{margin:0 0 8px; font-size:.98rem;}
+  .email-body p{color:var(--muted); font-size:.88rem; margin:0 0 12px;}
+  .flags{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .flags li{font-size:.85rem; color:var(--muted); display:flex; gap:8px; align-items:flex-start; opacity:.5; transition:.25s;}
+  .flags li .bullet{color:var(--danger);}
+  .flags.revealed li{opacity:1;}
+  .analyze-panel{background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:22px; min-height:100%;}
+  .verdict{display:none; margin-top:16px; padding:14px; border-radius:10px; background:rgba(255,77,106,.1); border:1px solid var(--danger); font-size:.88rem;}
+  .verdict.show{display:block;}
+  .verdict b{color:var(--danger);}
+
+  /* MESSAGE CHECKER */
+  .checker-card{background:var(--panel-2); border:1px solid var(--line); border-radius:16px; padding:26px; max-width:760px;}
+  .checker-textarea{
+    width:100%; min-height:140px; resize:vertical; background:var(--bg); border:1px solid var(--line);
+    border-radius:12px; color:var(--text); font-family:'Inter',sans-serif; font-size:.92rem; padding:14px;
+    line-height:1.5;
+  }
+  .checker-textarea:focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
+  .checker-row{display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:12px; flex-wrap:wrap;}
+  .checker-count{font-family:'JetBrains Mono',monospace; font-size:.76rem; color:var(--muted);}
+  .checker-btns{display:flex; gap:10px;}
+  .checker-result{display:none; margin-top:22px; border-top:1px solid var(--line); padding-top:20px;}
+  .checker-result.show{display:block;}
+  .risk-head{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+  .risk-badge{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem; padding:8px 16px; border-radius:10px;
+    white-space:nowrap;
+  }
+  .risk-badge.safe{background:rgba(52,227,154,.12); color:var(--safe); border:1px solid var(--safe);}
+  .risk-badge.caution{background:rgba(255,181,71,.12); color:var(--warn); border:1px solid var(--warn);}
+  .risk-badge.high{background:rgba(255,77,106,.12); color:var(--danger); border:1px solid var(--danger);}
+  .risk-meter{flex:1; height:8px; background:var(--bg); border-radius:99px; overflow:hidden; border:1px solid var(--line);}
+  .risk-meter-fill{height:100%; width:0%; transition:width .5s ease; border-radius:99px;}
+  .risk-meter-fill.safe{background:var(--safe);}
+  .risk-meter-fill.caution{background:var(--warn);}
+  .risk-meter-fill.high{background:var(--danger);}
+  .risk-score{font-family:'JetBrains Mono',monospace; font-size:.8rem; color:var(--muted); white-space:nowrap;}
+  .signal-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .signal-list li{
+    display:flex; gap:10px; align-items:flex-start; font-size:.87rem; color:var(--text);
+    background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+  }
+  .signal-list li .tag{font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--muted); white-space:nowrap; padding-top:1px;}
+  .signal-list.none-found{color:var(--muted); font-size:.87rem; background:none; border:none; padding:0;}
+  .checker-disclaimer{margin-top:16px; font-size:.78rem; color:var(--muted); display:flex; gap:8px;}
+
+  /* PAYMENT SAFETY */
+  .safety-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .safety-card{background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:20px;}
+  .safety-card .icon{font-size:1.4rem; margin-bottom:8px; display:block;}
+  .safety-card h3{margin:0 0 6px; font-size:.98rem;}
+  .safety-card p{margin:0; color:var(--muted); font-size:.85rem;}
+
+  /* QUIZ */
+  .quiz-card{background:var(--panel-2); border:1px solid var(--line); border-radius:16px; padding:28px; max-width:640px;}
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .quiz-progress{font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--muted);}
+  .quiz-bar{height:4px; background:var(--line); border-radius:2px; overflow:hidden; margin-bottom:22px;}
+  .quiz-bar-fill{height:100%; background:var(--cyan); width:20%; transition:width .3s;}
+  .quiz-q{font-size:1.08rem; font-weight:600; margin:0 0 18px;}
+  .quiz-opts{display:flex; flex-direction:column; gap:10px;}
+  .quiz-opt{
+    text-align:left; padding:13px 16px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
+    color:var(--text); cursor:pointer; font-size:.92rem; transition:.15s;
+  }
+  .quiz-opt:hover:not(:disabled){border-color:var(--cyan);}
+  .quiz-opt.correct{border-color:var(--safe); background:rgba(52,227,154,.1); color:var(--safe);}
+  .quiz-opt.wrong{border-color:var(--danger); background:rgba(255,77,106,.1); color:var(--danger);}
+  .quiz-explain{margin-top:16px; font-size:.86rem; color:var(--muted); display:none;}
+  .quiz-explain.show{display:block;}
+  .quiz-next{margin-top:18px; display:none;}
+  .quiz-next.show{display:inline-flex;}
+  .quiz-results{display:none; text-align:center;}
+  .quiz-results.show{display:block;}
+  .quiz-results .score{font-size:2.6rem; font-weight:700; color:var(--cyan); font-family:'Space Grotesk',sans-serif;}
+
+  /* RULES */
+  .rules-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .rules-list li{display:flex; gap:14px; align-items:flex-start; background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .rules-list .n{font-family:'JetBrains Mono',monospace; color:var(--cyan); font-weight:600; font-size:.85rem;}
+
+  footer{border-top:1px solid var(--line); padding:36px 0; text-align:center; color:var(--muted); font-size:.85rem;}
+  footer .brand{justify-content:center; margin-bottom:8px; color:var(--text);}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .threat-grid{grid-template-columns:1fr 1fr;}
+    .lab-grid{grid-template-columns:1fr;}
+    .safety-grid{grid-template-columns:1fr 1fr;}
+    .rules-list{grid-template-columns:1fr;}
+    nav.links{display:none;}
+    .menu-toggle{display:inline-flex;}
+  }
+  @media (max-width:560px){
+    .threat-grid{grid-template-columns:1fr;}
+    .safety-grid{grid-template-columns:1fr;}
+    .choice-row{flex-direction:column;}
+    #navCta{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <svg class="logo-mark" viewBox="0 0 100 100" role="img" aria-label="CyberShield logo">
+        <path class="lm-shield" d="M50 10 L86 24 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V24 Z"/>
+        <circle class="lm-node" cx="50" cy="10" r="4"/>
+        <circle class="lm-node" cx="14" cy="24" r="4"/>
+        <circle class="lm-node" cx="86" cy="24" r="4"/>
+        <path class="lm-check" d="M36 50 L46 60 L66 38"/>
+      </svg>
+      CyberShield <span class="dot" aria-hidden="true"></span>
+    </div>
+    <nav class="links" aria-label="Primary">
+      <a href="#home">Home</a>
+      <a href="#threats">Threats</a>
+      <a href="#detector">Scams</a>
+      <a href="#phishing">Phishing</a>
+      <a href="#checker">Message Checker</a>
+      <a href="#payments">Payments</a>
+      <a href="#quiz">Quiz</a>
+    </nav>
+    <a class="btn" href="#quiz" id="navCta">Security Check</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <a href="#home">Home</a>
+    <a href="#threats">Threats</a>
+    <a href="#detector">Scams</a>
+    <a href="#phishing">Phishing</a>
+    <a href="#checker">Message Checker</a>
+    <a href="#payments">Payments</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <svg class="hero-watermark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path class="lm-shield" d="M50 6 L90 22 V50 C90 74 72 90 50 96 C28 90 10 74 10 50 V22 Z"/>
+      <path class="lm-check" d="M34 50 L46 62 L68 36"/>
+    </svg>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="status-pill"><span class="blip" aria-hidden="true"></span> SYSTEM PROTECTED</div>
+        <h1 class="headline">Stay smart. <span class="accent">Stay cyber safe.</span></h1>
+        <p class="lead">Learn how to spot phishing, payment fraud, malicious links and social engineering — before they cost you anything.</p>
+        <div class="hero-ctas">
+          <a class="btn" href="#threats">Explore threats</a>
+          <a class="btn ghost" href="#quiz">Test your knowledge</a>
+        </div>
+      </div>
+      <div class="monitor">
+        <div class="monitor-head">
+          <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" style="width:18px;height:18px;">
+            <path class="lm-shield" d="M50 10 L86 24 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V24 Z"/>
+            <path class="lm-check" d="M36 50 L46 60 L66 38"/>
+          </svg>
+          SECURITY MONITOR — LIVE
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="icon" aria-hidden="true">✅</span>
+            <div class="num" data-target="94" data-suffix="%">0%</div>
+            <div class="lbl">Security score</div>
+            <div class="sub">Excellent protection</div>
+          </div>
+          <div class="stat-card warn">
+            <span class="icon" aria-hidden="true">⚠️</span>
+            <div class="num" data-target="27">0</div>
+            <div class="lbl">Threats detected</div>
+            <div class="sub">Last 30 days</div>
+          </div>
+          <div class="stat-card">
+            <span class="icon" aria-hidden="true">🔐</span>
+            <div class="num" data-target="1204" data-format="comma">0</div>
+            <div class="lbl">Accounts protected</div>
+            <div class="sub">Active monitoring</div>
+          </div>
+          <div class="stat-card">
+            <span class="icon" aria-hidden="true">✅</span>
+            <div class="num" data-target="3891" data-format="comma">0</div>
+            <div class="lbl">Safe transactions</div>
+            <div class="sub">Verified activity</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="threats">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Threat center</div>
+        <h2>Know your digital enemies</h2>
+        <p>Understanding a threat is the first step toward stopping it. Tap any card for a closer look.</p>
+      </div>
+      <div class="threat-grid" id="threatGrid">
+        <!-- cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="detector">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Scam detector</div>
+        <h2>Can you spot the scam?</h2>
+        <p>Read the fictional message below and decide: scam, or safe?</p>
+      </div>
+      <div class="detector">
+        <div class="msg-bubble">
+          <div class="msg-meta"><span>● Incoming message</span><span>10:42 PM</span></div>
+          <strong class="alert">⚠ SECURITY ALERT</strong>
+          <p style="margin:0 0 10px; font-size:.9rem; color:var(--text);">Congratulations! Your account has been selected for an exclusive reward. Verify your account immediately using the link below or your reward will expire.</p>
+          <span class="link">secure-account-example.com</span>
+        </div>
+        <div class="choice-row">
+          <button class="choice-btn" id="btnScam" data-choice="scam">🚨 Scam</button>
+          <button class="choice-btn" id="btnSafe" data-choice="safe">✓ Safe</button>
+        </div>
+        <div class="feedback" id="detectorFeedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="phishing">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Phishing lab</div>
+        <h2>Detect the phishing attempt</h2>
+        <p>This is a simulated email — the domain and address are fictional and not reachable.</p>
+      </div>
+      <div class="lab-grid">
+        <div class="email-card">
+          <div class="email-head">
+            <div class="avatar" aria-hidden="true">B</div>
+            <div class="who">
+              <div class="name">Bank Security Team</div>
+              <div class="addr">security@example-bank.fake</div>
+            </div>
+          </div>
+          <div class="email-body">
+            <h4>Your account requires immediate verification</h4>
+            <p>We detected unusual activity on your account. Please verify your login details immediately to prevent account suspension.</p>
+            <ul class="flags" id="flagsList">
+              <li><span class="bullet" aria-hidden="true">🔴</span> Suspicious sender address</li>
+              <li><span class="bullet" aria-hidden="true">🔴</span> Urgent, pressuring language</li>
+              <li><span class="bullet" aria-hidden="true">🔴</span> Requests login information</li>
+              <li><span class="bullet" aria-hidden="true">🔴</span> Links to an unfamiliar website</li>
+            </ul>
+          </div>
+        </div>
+        <div class="analyze-panel">
+          <h3 style="margin-top:0;">Run the analysis</h3>
+          <p style="color:var(--muted); font-size:.88rem;">Our checklist scans sender, tone, links and requests for classic phishing markers.</p>
+          <button class="btn" id="analyzeBtn">Analyze message</button>
+          <div class="verdict" id="verdictBox">
+            <b>Verdict: High-risk phishing attempt.</b>
+            <p style="margin:8px 0 0;">4 of 4 warning signs present. Never enter your login details from a link in an email — go directly to your bank's official site or app instead.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="checker">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Message checker</div>
+        <h2>Paste a message. Check if it's fake or real.</h2>
+        <p>Drop in any suspicious email, text or DM. We scan it for the same warning signs covered above — urgency, credential requests, suspicious links and more.</p>
+      </div>
+      <div class="checker-card">
+        <label for="checkerInput" style="display:block; font-size:.85rem; font-weight:600; margin-bottom:8px;">Message to analyze</label>
+        <textarea class="checker-textarea" id="checkerInput" placeholder="Paste the suspicious email, SMS, or message text here…"></textarea>
+        <div class="checker-row">
+          <span class="checker-count" id="checkerCount">0 characters</span>
+          <div class="checker-btns">
+            <button class="btn ghost" id="checkerClear" type="button">Clear</button>
+            <button class="btn" id="checkerBtn" type="button">Check message</button>
+          </div>
+        </div>
+
+        <div class="checker-result" id="checkerResult">
+          <div class="risk-head">
+            <span class="risk-badge" id="riskBadge"></span>
+            <div class="risk-meter"><div class="risk-meter-fill" id="riskMeterFill"></div></div>
+            <span class="risk-score" id="riskScoreLabel"></span>
+          </div>
+          <p style="margin:0 0 12px; font-size:.9rem; color:var(--muted);" id="riskSummary"></p>
+          <ul class="signal-list" id="signalList"></ul>
+          <div class="checker-disclaimer">
+            <span aria-hidden="true">ℹ️</span>
+            <span>This is an educational pattern-matcher, not a verified fraud detector. Even a "low risk" result can be a scam — when in doubt, verify through an official app or number rather than replying or clicking.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="payments">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Digital payment safety</div>
+        <h2>Protect your money online</h2>
+        <p>Most payment fraud relies on urgency and trust. Slow down and verify.</p>
+      </div>
+      <div class="safety-grid">
+        <div class="safety-card"><span class="icon" aria-hidden="true">🔑</span><h3>Never share OTP</h3><p>Legitimate organizations never ask you to read out a one-time code.</p></div>
+        <div class="safety-card"><span class="icon" aria-hidden="true">📷</span><h3>QR code scams</h3><p>Be wary of scanning unexpected QR codes or unknown payment requests.</p></div>
+        <div class="safety-card"><span class="icon" aria-hidden="true">💰</span><h3>Fake refunds</h3><p>Fraudsters impersonate support teams and offer refunds that don't exist.</p></div>
+        <div class="safety-card"><span class="icon" aria-hidden="true">☎️</span><h3>Fake support</h3><p>Verify support numbers through official channels before you call or pay.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Security quiz</div>
+        <h2>Test your cyber IQ</h2>
+        <p>Five questions. Answer honestly — you'll get an explanation either way.</p>
+      </div>
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-top">
+          <span class="quiz-progress" id="quizProgress">Question 1 of 5</span>
+          <span class="quiz-progress" id="quizScoreLive">Score: 0</span>
+        </div>
+        <div class="quiz-bar"><div class="quiz-bar-fill" id="quizBarFill"></div></div>
+        <div id="quizBody">
+          <p class="quiz-q" id="quizQuestion"></p>
+          <div class="quiz-opts" id="quizOpts"></div>
+          <p class="quiz-explain" id="quizExplain"></p>
+          <button class="btn quiz-next" id="quizNextBtn">Next question →</button>
+        </div>
+        <div class="quiz-results" id="quizResults">
+          <p style="color:var(--muted); margin-bottom:4px;">You scored</p>
+          <div class="score"><span id="finalScore">0</span>/5</div>
+          <p id="resultMsg" style="color:var(--muted);"></p>
+          <button class="btn" id="retakeBtn">Retake quiz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Safety protocol</div>
+        <h2>Remember these rules</h2>
+      </div>
+      <ul class="rules-list">
+        <li><span class="n">01</span> Think before you click</li>
+        <li><span class="n">02</span> Never share OTPs</li>
+        <li><span class="n">03</span> Verify suspicious messages</li>
+        <li><span class="n">04</span> Use strong, unique passwords</li>
+        <li><span class="n">05</span> Enable multi-factor authentication</li>
+        <li><span class="n">06</span> Report suspicious activity</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo-mark" viewBox="0 0 100 100" role="img" aria-label="CyberShield logo">
+        <path class="lm-shield" d="M50 10 L86 24 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V24 Z"/>
+        <path class="lm-check" d="M36 50 L46 60 L66 38"/>
+      </svg>
+      CyberShield
+    </div>
+    <div>Digital Safety &amp; Cybersecurity Awareness Platform</div>
+    <div style="margin-top:6px;">© 2026 CyberShield. Educational purposes only.</div>
+  </div>
+</footer>
+
+<script>
+/* ---------- Mobile menu toggle ---------- */
+const menuToggle = document.getElementById('menuToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+function closeMobileMenu(){
+  mobileMenu.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.textContent = '☰';
+}
+menuToggle.addEventListener('click', () => {
+  const isOpen = mobileMenu.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+  menuToggle.textContent = isOpen ? '✕' : '☰';
+});
+mobileMenu.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', closeMobileMenu);
+});
+
+/* ---------- Animated stat counters (fire once, on scroll into view) ---------- */
+function formatNum(v, format){
+  if(format === 'comma') return v.toLocaleString('en-US');
+  return String(v);
+}
+function animateCounter(el){
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const format = el.dataset.format || '';
+  const duration = 1200;
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(target * eased);
+    el.textContent = formatNum(val, format) + suffix;
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const counterEls = document.querySelectorAll('.num[data-target]');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      animateCounter(entry.target);
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.4});
+counterEls.forEach(el => io.observe(el));
+
+/* ---------- Threat cards (expandable, data-driven) ---------- */
+const threats = [
+  {icon:'🎣', title:'Phishing', short:'Fake messages and websites designed to steal information.',
+    detail:'Attackers impersonate a trusted brand — a bank, a courier, an IT helpdesk — to get you to hand over credentials or click a malicious link. Look for mismatched sender domains and urgent deadlines.'},
+  {icon:'💳', title:'Payment scams', short:'Fraud involving fake payments, refunds, QR codes and OTPs.',
+    detail:'Scammers create fake urgency around money — a refund you never requested, a payment that "failed," or a QR code that routes funds to them instead of you. Always verify through an official app or number.'},
+  {icon:'📱', title:'SMS scams', short:'Suspicious texts pretending to come from trusted services.',
+    detail:'Also called "smishing." A text claims your package is stuck or your bank needs verification, with a shortened link. Legitimate services rarely ask you to confirm sensitive details by text.'},
+  {icon:'🌐', title:'Fake websites', short:'Websites designed to look legitimate but steal information.',
+    detail:'Cloned login pages capture whatever you type. Check the URL carefully for misspellings or extra words, and look for a padlock plus the correct domain — not just "https."'},
+  {icon:'👤', title:'Identity theft', short:"Criminals using someone else's personal information.",
+    detail:'Leaked or phished personal data (name, DOB, ID numbers) can be used to open accounts or loans in your name. Monitor statements and freeze credit if you suspect exposure.'},
+  {icon:'🧠', title:'Social engineering', short:'Manipulating people into revealing confidential information.',
+    detail:'The human is the target, not the system. Pretexting, impersonation, and manufactured urgency all trick people into bypassing normal caution. Slow down and verify through a second channel.'},
+];
+const grid = document.getElementById('threatGrid');
+threats.forEach((t, i) => {
+  const card = document.createElement('div');
+  card.className = 'threat-card';
+  card.dataset.open = 'false';
+  card.innerHTML = `
+    <span class="icon" aria-hidden="true">${t.icon}</span>
+    <h3>${t.title}</h3>
+    <p>${t.short}</p>
+    <button class="more-btn" aria-expanded="false" aria-controls="threat-detail-${i}">
+      Learn more <span class="chev" aria-hidden="true">›</span>
+    </button>
+    <div class="threat-detail" id="threat-detail-${i}">${t.detail}</div>
+  `;
+  const btn = card.querySelector('.more-btn');
+  btn.addEventListener('click', () => {
+    const isOpen = card.dataset.open === 'true';
+    card.dataset.open = isOpen ? 'false' : 'true';
+    btn.setAttribute('aria-expanded', String(!isOpen));
+    btn.innerHTML = isOpen
+      ? 'Learn more <span class="chev" aria-hidden="true">›</span>'
+      : 'Show less <span class="chev" aria-hidden="true">›</span>';
+  });
+  grid.appendChild(card);
+});
+
+/* ---------- Scam detector ---------- */
+const btnScam = document.getElementById('btnScam');
+const btnSafe = document.getElementById('btnSafe');
+const detectorFeedback = document.getElementById('detectorFeedback');
+function handleDetectorChoice(choice){
+  btnScam.disabled = true;
+  btnSafe.disabled = true;
+  btnScam.classList.add('correct');
+  btnSafe.classList.add(choice === 'safe' ? 'wrong' : '');
+  detectorFeedback.classList.add('show');
+  if(choice === 'scam'){
+    detectorFeedback.innerHTML = '<b>Correct.</b> Urgency, a too-good reward, and an unfamiliar link are classic scam markers. Legitimate rewards don\'t expire in minutes.';
+  } else {
+    detectorFeedback.innerHTML = '<b>Not quite — this is a scam.</b> The manufactured urgency ("or your reward will expire") plus an unverified link are red flags. When in doubt, don\'t click.';
+  }
+}
+btnScam.addEventListener('click', () => handleDetectorChoice('scam'));
+btnSafe.addEventListener('click', () => handleDetectorChoice('safe'));
+
+/* ---------- Phishing lab analyzer ---------- */
+const analyzeBtn = document.getElementById('analyzeBtn');
+const flagsList = document.getElementById('flagsList');
+const verdictBox = document.getElementById('verdictBox');
+analyzeBtn.addEventListener('click', () => {
+  flagsList.classList.add('revealed');
+  verdictBox.classList.add('show');
+  analyzeBtn.textContent = 'Analysis complete';
+  analyzeBtn.disabled = true;
+});
+
+/* ---------- Quiz ---------- */
+const quizData = [
+  {
+    q: 'Should you share an OTP with someone who calls you claiming to be from your bank?',
+    opts: ['Yes, if they know my account number', 'No, never share an OTP over the phone', 'Only if they sound official', 'Yes, but only half of it'],
+    correct: 1,
+    explain: 'Correct answer: No. Banks never need your OTP to help you — anyone asking for it is trying to complete a fraudulent transaction on your account.'
+  },
+  {
+    q: 'You get an email urging you to "verify your account immediately or lose access." What should you do?',
+    opts: ['Click the link right away to be safe', 'Reply with your password to confirm', 'Go directly to the official site/app instead of the link', 'Forward it to friends to warn them'],
+    correct: 2,
+    explain: 'Urgency is a manipulation tactic. Always navigate to the official site or app yourself rather than clicking an emailed link.'
+  },
+  {
+    q: 'A QR code at a "broken" parking meter asks you to scan and pay. What\'s the safest move?',
+    opts: ['Scan it, QR codes are always safe', 'Use the official parking app or pay at the meter directly', 'Scan it but close the tab quickly', 'Ask a stranger to scan it for you'],
+    correct: 1,
+    explain: 'Fraudsters stick fake QR codes over real ones. Use the official app or contact the operator directly instead of scanning an unverified code.'
+  },
+  {
+    q: 'Which of these is the strongest password practice?',
+    opts: ['Reuse one strong password everywhere', 'Use a unique password per site, ideally via a password manager', 'Use your birthday plus your name', 'Write all passwords in a notes app titled "Passwords"'],
+    correct: 1,
+    explain: 'Unique passwords per site (managed with a password manager) limit the damage if one site is breached.'
+  },
+  {
+    q: 'What does enabling multi-factor authentication (MFA) protect you from?',
+    opts: ['Nothing, it just slows down login', 'Someone logging in with just your stolen password', 'Viruses on your computer', 'Slow internet speeds'],
+    correct: 1,
+    explain: 'MFA requires a second proof of identity, so a stolen password alone usually isn\'t enough for an attacker to get in.'
+  },
+  {
+    q: 'A "delivery company" texts you a link saying your package is stuck due to an unpaid customs fee. What\'s the safest response?',
+    opts: ['Pay the small fee through the link to release it', 'Ignore the link and check tracking directly on the courier\'s official site or app', 'Reply asking for more details', 'Click the link but don\'t enter payment info'],
+    correct: 1,
+    explain: 'Fake delivery-fee texts are a common smishing tactic. Always check tracking status directly through the courier\'s official app or site, never via a texted link.'
+  },
+  {
+    q: 'You receive an email from "support@micros0ft.com" about a security issue. What stands out as suspicious?',
+    opts: ['Nothing, it looks like a normal support email', 'The domain uses a zero instead of the letter "o" — a spoofed lookalike', 'It mentions security, which is always safe', 'The word "support" in the address'],
+    correct: 1,
+    explain: 'Character substitution (0 for o, rn for m, etc.) is a classic technique to create convincing lookalike domains. Always check sender addresses closely.'
+  },
+  {
+    q: 'A job offer asks you to buy your own equipment via gift cards and get "reimbursed" later. This is:',
+    opts: ['A standard hiring practice', 'A common scam — reimbursement never comes', 'Fine as long as it\'s a big company', 'Only risky if the amount is large'],
+    correct: 1,
+    explain: 'Gift cards are untraceable and irreversible, which is exactly why scammers request them. Legitimate employers don\'t ask new hires to prepay for equipment.'
+  },
+  {
+    q: 'What\'s the safest way to check if a suspicious email is really from your bank?',
+    opts: ['Reply directly to the email and ask', 'Click the link and see where it goes', 'Call the number printed on your card or visit the bank\'s known official site', 'Search the sender\'s name on social media'],
+    correct: 2,
+    explain: 'Use contact details you already trust — like the number on your card — rather than anything provided inside the suspicious message itself.'
+  },
+  {
+    q: 'A pop-up claims your computer is infected and gives a phone number to call "Microsoft support" immediately. This is most likely:',
+    opts: ['A real Microsoft alert', 'A tech-support scam designed to get remote access or payment', 'A browser bug you can ignore safely either way', 'Proof your antivirus is working'],
+    correct: 1,
+    explain: 'Legitimate operating systems don\'t show alarming pop-ups with a phone number to call. This is a well-known tech-support scam pattern.'
+  },
+  {
+    q: 'Someone on a dating app you\'ve never met asks you to send money for an "emergency." What should you do?',
+    opts: ['Send a small amount to help', 'Never send money to someone you haven\'t met in person, and report the account', 'Ask for their bank details first', 'Send crypto instead since it\'s safer'],
+    correct: 1,
+    explain: 'Romance scams follow a predictable pattern: build trust, then request money for a sudden emergency. Never send money to someone you\'ve only interacted with online.'
+  },
+  {
+    q: 'What should you do if you accidentally clicked a phishing link but didn\'t enter any information?',
+    opts: ['Nothing, no harm done if you didn\'t type anything', 'Close the tab, run a security scan, and change passwords if you\'re unsure', 'Click it again to double check', 'Forward it to your contacts immediately'],
+    correct: 1,
+    explain: 'Some phishing pages attempt to install malware just from a click. It\'s safest to run a scan and monitor accounts for anything unusual, even if you didn\'t submit data.'
+  },
+];
+
+const QUESTIONS_PER_ROUND = 5;
+let activeQuestions = [];
+
+function pickRandomQuestions(){
+  const shuffled = [...quizData].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, QUESTIONS_PER_ROUND);
+}
+
+let qIndex = 0;
+let score = 0;
+const quizQuestion = document.getElementById('quizQuestion');
+const quizOpts = document.getElementById('quizOpts');
+const quizExplain = document.getElementById('quizExplain');
+const quizNextBtn = document.getElementById('quizNextBtn');
+const quizProgress = document.getElementById('quizProgress');
+const quizScoreLive = document.getElementById('quizScoreLive');
+const quizBarFill = document.getElementById('quizBarFill');
+const quizBody = document.getElementById('quizBody');
+const quizResults = document.getElementById('quizResults');
+const finalScore = document.getElementById('finalScore');
+const resultMsg = document.getElementById('resultMsg');
+const retakeBtn = document.getElementById('retakeBtn');
+
+function renderQuestion(){
+  const item = activeQuestions[qIndex];
+  quizQuestion.textContent = item.q;
+  quizOpts.innerHTML = '';
+  quizExplain.classList.remove('show');
+  quizNextBtn.classList.remove('show');
+  quizProgress.textContent = `Question ${qIndex + 1} of ${activeQuestions.length}`;
+  quizScoreLive.textContent = `Score: ${score}`;
+  quizBarFill.style.width = `${((qIndex) / activeQuestions.length) * 100}%`;
+
+  item.opts.forEach((optText, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.textContent = optText;
+    b.addEventListener('click', () => selectAnswer(i, b));
+    quizOpts.appendChild(b);
+  });
+}
+
+function selectAnswer(i, btnEl){
+  const item = activeQuestions[qIndex];
+  const allBtns = quizOpts.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  if(i === item.correct){
+    btnEl.classList.add('correct');
+    score++;
+  } else {
+    btnEl.classList.add('wrong');
+    allBtns[item.correct].classList.add('correct');
+  }
+  quizExplain.textContent = item.explain;
+  quizExplain.classList.add('show');
+  quizScoreLive.textContent = `Score: ${score}`;
+  quizBarFill.style.width = `${((qIndex + 1) / activeQuestions.length) * 100}%`;
+
+  if(qIndex < activeQuestions.length - 1){
+    quizNextBtn.classList.add('show');
+  } else {
+    quizNextBtn.textContent = 'See results →';
+    quizNextBtn.classList.add('show');
+  }
+}
+
+quizNextBtn.addEventListener('click', () => {
+  qIndex++;
+  if(qIndex < activeQuestions.length){
+    quizNextBtn.textContent = 'Next question →';
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults(){
+  quizBody.style.display = 'none';
+  quizResults.classList.add('show');
+  finalScore.textContent = score;
+  let msg;
+  if(score === activeQuestions.length) msg = 'Perfect score — you\'ve got sharp instincts for spotting fraud.';
+  else if(score >= Math.ceil(activeQuestions.length * 0.6)) msg = 'Solid grasp of the basics. Review the explanations above for the ones you missed.';
+  else msg = 'Worth another pass — these patterns show up in real scams constantly.';
+  resultMsg.textContent = msg;
+}
+
+retakeBtn.addEventListener('click', () => {
+  activeQuestions = pickRandomQuestions();
+  qIndex = 0;
+  score = 0;
+  quizResults.classList.remove('show');
+  quizBody.style.display = '';
+  quizNextBtn.textContent = 'Next question →';
+  renderQuestion();
+});
+
+activeQuestions = pickRandomQuestions();
+renderQuestion();
+
+/* ---------- Message checker (rule-based heuristic scan) ---------- */
+const checkerInput = document.getElementById('checkerInput');
+const checkerCount = document.getElementById('checkerCount');
+const checkerBtn = document.getElementById('checkerBtn');
+const checkerClear = document.getElementById('checkerClear');
+const checkerResult = document.getElementById('checkerResult');
+const riskBadge = document.getElementById('riskBadge');
+const riskMeterFill = document.getElementById('riskMeterFill');
+const riskScoreLabel = document.getElementById('riskScoreLabel');
+const riskSummary = document.getElementById('riskSummary');
+const signalList = document.getElementById('signalList');
+
+checkerInput.addEventListener('input', () => {
+  checkerCount.textContent = `${checkerInput.value.length} characters`;
+});
+
+const signalRules = [
+  { tag:'Urgency', weight:15, test:/\b(immediately|urgent(ly)?|right away|act now|expire[sd]?|within \d+ ?(hours?|minutes?|days?)|final notice|last chance|suspend(ed)?|deactivat(e|ed|ion))\b/i,
+    label:'Uses urgent or pressuring language to rush a decision.' },
+  { tag:'Credentials', weight:25, test:/\b(otp|one[- ]time (pass\w*|code)|password|pin ?(code|number)?|cvv|login details|verify your account|security code)\b/i,
+    label:'Asks for a password, OTP, PIN, CVV, or other login credential.' },
+  { tag:'Money/Reward', weight:15, test:/\b(prize|reward|winner|won|congratulations|free (gift|money)|refund|cashback|lottery|claim your)\b/i,
+    label:'Dangles an unexpected prize, refund, or reward.' },
+  { tag:'Threat', weight:15, test:/\b(account (will be |has been )?(suspend|clos|lock|block)ed?|legal action|arrest|penalty|fine|blocked permanently)\b/i,
+    label:'Threatens a negative consequence (suspension, legal action, blocking) to pressure a response.' },
+  { tag:'Suspicious link', weight:20, test:/\b((bit\.ly|tinyurl|t\.co|is\.gd|goo\.gl)\/\S+|https?:\/\/[^\s]*-(secure|verify|login|update|account)[^\s]*\.[a-z]{2,})/i,
+    label:'Contains a shortened or suspiciously worded link (e.g. "secure-", "-verify", "-login" in the domain).' },
+  { tag:'Generic greeting', weight:8, test:/\b(dear (customer|user|valued (customer|member)|sir\/madam))\b/i,
+    label:'Uses a generic greeting instead of your actual name — common in mass-sent scams.' },
+  { tag:'Payment request', weight:15, test:/\b(gift card|wire transfer|crypto(currency)?|bitcoin|western union|send money|pay(ment)? (now|immediately)|processing fee|unlock fee)\b/i,
+    label:'Requests payment via gift cards, crypto, or wire transfer — common untraceable scam channels.' },
+  { tag:'Impersonation', weight:10, test:/\b(bank security|tech support|microsoft support|apple support|irs|tax office|customs|delivery (failed|attempt))\b/i,
+    label:'Claims to be from a bank, tax authority, tech company, or courier — frequently impersonated senders.' },
+];
+
+function analyzeMessage(text){
+  const found = [];
+  let score = 0;
+  signalRules.forEach(rule => {
+    if(rule.test.test(text)){
+      found.push(rule);
+      score += rule.weight;
+    }
+  });
+  score = Math.min(score, 100);
+  return { found, score };
+}
+
+function renderCheckerResult(text){
+  if(!text.trim()){
+    checkerInput.focus();
+    return;
+  }
+  const { found, score } = analyzeMessage(text);
+
+  let level, badgeClass, meterClass, summary;
+  if(score >= 45){
+    level = 'High risk'; badgeClass = 'high'; meterClass = 'high';
+    summary = 'Multiple classic scam patterns detected. Treat this message as untrustworthy — don\'t click links, reply with personal details, or send payment.';
+  } else if(score >= 18){
+    level = 'Use caution'; badgeClass = 'caution'; meterClass = 'caution';
+    summary = 'Some warning signs are present. Verify the sender through an official channel before acting on this message.';
+  } else {
+    level = 'Low risk signals'; badgeClass = 'safe'; meterClass = 'safe';
+    summary = 'No strong scam patterns were detected in this text — but that doesn\'t guarantee it\'s genuine. Stay alert for context clues a text scan can\'t see (sender address, tone you recognize, etc.).';
+  }
+
+  riskBadge.textContent = level;
+  riskBadge.className = 'risk-badge ' + badgeClass;
+  riskMeterFill.className = 'risk-meter-fill ' + meterClass;
+  riskMeterFill.style.width = score + '%';
+  riskScoreLabel.textContent = `Risk score: ${score}/100`;
+  riskSummary.textContent = summary;
+
+  signalList.innerHTML = '';
+  if(found.length === 0){
+    signalList.className = 'signal-list none-found';
+    const li = document.createElement('li');
+    li.textContent = 'No matching red-flag patterns found in the checklist below.';
+    signalList.appendChild(li);
+  } else {
+    signalList.className = 'signal-list';
+    found.forEach(rule => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="tag">[${rule.tag}]</span><span>${rule.label}</span>`;
+      signalList.appendChild(li);
+    });
+  }
+
+  checkerResult.classList.add('show');
+}
+
+checkerBtn.addEventListener('click', () => renderCheckerResult(checkerInput.value));
+checkerClear.addEventListener('click', () => {
+  checkerInput.value = '';
+  checkerCount.textContent = '0 characters';
+  checkerResult.classList.remove('show');
+  checkerInput.focus();
+});
+</script>
+</body>
+</html>
